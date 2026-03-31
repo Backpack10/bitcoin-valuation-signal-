@@ -1,0 +1,10 @@
+test_group,version,full_total,full_ann,full_sharpe,full_max_dd,full_calmar,oos_total,oos_ann,oos_sharpe,oos_max_dd,oos_calmar,dd_triggers,n_signals,entry,start_date,entry_price_usd,bh_total,str_total,bh_sharpe,str_sharpe,bh_max_dd,str_max_dd,alpha,beat_bh,orig_total,pct_beat_bh,mc_5th,mc_median,mc_95th
+3F_dd_protection,Original (no DD protection),21199.2,71.4,1.14,-83.6,253.45,69.3,13.7,0.51,-67.1,1.03,0.0,,,,,,,,,,,,,,,,,
+3F_dd_protection,DD Protection (never reduce < 100% if DD > 30%),21199.2,71.4,1.14,-83.6,253.45,69.3,13.7,0.51,-67.1,1.03,0.0,,,,,,,,,,,,,,,,,
+3G_confidence_threshold,Original (single-signal SPI),21199.2,71.4,1.14,-83.6,253.45,69.3,13.7,0.51,-67.1,1.03,,6.0,,,,,,,,,,,,,,,,
+3G_confidence_threshold,Confidence (both signals must agree),18754.5,69.3,1.12,-83.6,224.22,62.3,12.5,0.49,-67.1,0.93,,2.0,,,,,,,,,,,,,,,,
+3H_worst_case_entry,,,,,,,,,,,,,,Feb 2016 (data start),2016-02-25,423.1400146484375,17155.2,21199.2,1.11,1.14,-83.6,-83.6,4044.0,True,,,,,
+3H_worst_case_entry,,,,,,,,,,,,,,Jan 2018 (post-ATH entry),2018-01-01,14093.6103515625,392.0,457.9,0.63,0.66,-82.5,-82.5,65.9,True,,,,,
+3H_worst_case_entry,,,,,,,,,,,,,,Dec 2021 (cycle peak),2021-12-01,57011.28125,26.2,38.1,0.37,0.41,-72.5,-72.5,11.9,True,,,,,
+3H_worst_case_entry,,,,,,,,,,,,,,Jun 2024 (near recent top),2024-06-01,67717.203125,8.2,8.2,0.33,0.33,-41.5,-41.5,0.0,False,,,,,
+3I_monte_carlo,,,,,,,,,,,,,,,,,,,,,,,,,21199.2,70.9,561.8,17810.0,575221.2

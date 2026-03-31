@@ -1,0 +1,145 @@
+════════════════════════════════════════════════════════════════════════════════
+  BITCOIN SUPPLY FLOOR MODEL — VALIDATION REPORT
+  Generated: 2026-03-31 16:04:07
+════════════════════════════════════════════════════════════════════════════════
+
+────────────────────────────────────────────────────────────────────────────────
+EXECUTIVE SUMMARY
+────────────────────────────────────────────────────────────────────────────────
+  Overall:                CONDITIONAL PASS
+  Look-ahead bias tests:  PASS (all stable)
+  Percentile unit tests:  PASS
+  Data quality:           ISSUES (1)
+  Code audit:             0 FAIL, 1 WARN, 7 PASS
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 1 — expanding_percentile() UNIT TESTS
+────────────────────────────────────────────────────────────────────────────────
+  Series              i    Expected      Actual    Status
+  ────────────────────────────────────────────────────────
+  Ascending           0       50.00       50.00      PASS
+  Ascending           1      100.00      100.00      PASS
+  Ascending           2      100.00      100.00      PASS
+  Ascending           3      100.00      100.00      PASS
+  Ascending           4      100.00      100.00      PASS
+  Repeating           0       50.00       50.00      PASS
+  Repeating           1       50.00       50.00      PASS
+  Repeating           2       50.00       50.00      PASS
+  Repeating           3       50.00       50.00      PASS
+  Repeating           4       50.00       50.00      PASS
+  MeanReversion       0       50.00       50.00      PASS
+  MeanReversion       1      100.00      100.00      PASS
+  MeanReversion       2       50.00       50.00      PASS
+  MeanReversion       3       33.33       33.33      PASS
+  MeanReversion       4       75.00       75.00      PASS
+
+  All percentile unit tests PASSED.
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 2 — LOOK-AHEAD BIAS DETECTION (FREEZE TESTS)
+────────────────────────────────────────────────────────────────────────────────
+  Method: Compute SPI at test_date using (a) data up to test_date only,
+          and (b) all available data. SPI should be IDENTICAL.
+  Tolerance: |SPI_a - SPI_b| < 0.50 (percentile points)
+
+  Date           SPI(limited)    SPI(all)     SPI Δ    PU_pct Δ    PC_pct Δ    Status
+  ──────────────────────────────────────────────────────────────────────────────
+  2016-09-04          76.3021     76.3021    0.0000      0.0000      0.0000      PASS
+  2017-07-18          90.0786     90.0786    0.0000      0.0000      0.0000      PASS
+  2017-08-24          99.6337     99.6337    0.0000      0.0000      0.0000      PASS
+  2017-12-17          99.8487     99.8487    0.0000      0.0000      0.0000      PASS
+  2018-11-25          33.5657     33.5657    0.0000      0.0000      0.0000      PASS
+  2019-02-22          47.1638     47.1638    0.0000      0.0000      0.0000      PASS
+  2019-06-25          84.9507     84.9507    0.0000      0.0000      0.0000      PASS
+  2023-07-27          68.3832     68.3832    0.0000      0.0000      0.0000      PASS
+  2024-08-27          80.6825     80.6825    0.0000      0.0000      0.0000      PASS
+  2024-09-17          82.3633     82.3633    0.0000      0.0000      0.0000      PASS
+
+  All freeze tests PASSED — no material look-ahead bias detected via SPI.
+  Note: PU ratio uses full-period normalisation constants, but since
+  expanding_percentile is rank-based, the scaling cancels out for the
+  overall SPI. PC component has no normalisation look-ahead.
+  Max PU_pct diff across tests: 0.0000 percentile points.
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 3 — DATA QUALITY CHECKS
+────────────────────────────────────────────────────────────────────────────────
+  PASS: Duplicate dates — 0 found
+  PASS: No date gaps > 3 days
+  PASS: Price range — 0 values outside [$1, $2M]
+  PASS: Hashrate — 0 single-day drops > 50%
+  PASS: Hashrate — 0 non-positive values
+  PASS: NaN in 'price' — 0 values
+  PASS: NaN in 'hashrate' — 0 values
+  PASS: NaN in 'total_realized_price' — 0 values
+  PASS: NaN in 'LTH_supply>1y' — 0 values
+  PASS: Implied total supply > 21M BTC — 0 dates
+  INFO: Total rows = 3688, date range 2016-02-25 to 2026-03-31
+
+  FAIL: LTH > total supply — 13 dates
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 4 — CODE AUDIT FINDINGS
+────────────────────────────────────────────────────────────────────────────────
+
+  [PASS] 1-day execution lag
+       position = position_signal.shift(1).fillna(1.0)
+                Signal set at quarter-end Q; executed at open of Q+1. Correct.
+
+  [PASS] Transaction cost formula
+       tx_cost = abs(position.diff()) * 0.001
+                0.1% × |Δposition|. Applied after position shift. Correct.
+
+  [PASS] Strategy return formula
+       strategy_return[t] = daily_return[t] × position[t] − tx_cost[t]
+                position[t] = signal determined at t-1 (via shift). Correct.
+
+  [PASS] Quarter-end detection
+       pd.Series(df.index).resample('QE').last()
+                Finds last TRADING day of each calendar quarter. Handles weekends/holidays.
+
+  [PASS] bfill look-ahead fix (position_signal)
+       Fixed: position_signal = ffill()  (bfill removed)
+                Before fix: bfill() propagated first rebalance signal (1.10)
+                backwards to all days before first rebalance (Feb–Mar 2016).
+                Now: position = position_signal.shift(1).fillna(1.0) gives 1.0
+                for all pre-rebalance days (no future data used).
+                Empirical check: first rebalance=2016-03-31, signal=1.10. Pre-rebalance positions: [1.0]. CLEAN.
+
+  [PASS] PU ratio normalization (look-ahead bias — FIXED)
+       Fixed: all three utility components now use expanding mean.
+                stk_norm = staking_ratio / staking_ratio.expanding().mean()
+                vel_norm = vel_inv       / vel_inv.expanding().mean()
+                dil_norm = dil_inv       / dil_inv.expanding().mean()
+                Note: dil_inv varies with halvings (2020, 2024); full-period
+                mean would include future halvings. Expanding mean is correct.
+                Freeze test confirmation: all 10 dates show SPI Δ = 0.0000.
+
+  [WARN] IC forward return calculation
+       fwd_ret = daily_ret.shift(-730).rolling(730).sum()
+                Uses SUM of daily pct_changes (not compound return).
+                For Bitcoin's large moves, sum ≠ compound. E.g.:
+                  730 days at +0.25%/day: sum=182.5%, compound=523%.
+                Spearman IC uses rank ordering, so directional validity
+                is preserved (higher sum → likely higher compound).
+                IC magnitude may be slightly inflated but not directionally wrong.
+
+  [INFO] Mining cost anchor price
+       log_cost = log(price.iloc[0]) + cumsum(log_hash_chg × 0.7)
+                Mining cost is anchored to the FIRST price in the dataset.
+                Changing the start date changes all mining_cost values and
+                therefore all price_cost_ratio values.
+                NOT look-ahead bias, but path-dependent on start date choice.
+
+────────────────────────────────────────────────────────────────────────────────
+SECTION 5 — IC SPOT-CHECK (OOS: 2022-01-01 onwards)
+────────────────────────────────────────────────────────────────────────────────
+  Signal                      IC     p-value     N obs    Status
+  ──────────────────────────────────────────────────────────
+  pu_ratio_pct            -0.777      0.0000       821      PASS  (expected ≈ -0.864)
+  price_cost_pct          -0.849      0.0000       821      PASS  (expected ≈ -0.946)
+  SPI                     -0.849      0.0000       821      PASS  (expected ≈ -0.898)
+
+════════════════════════════════════════════════════════════════════════════════
+  END OF VALIDATION REPORT
+════════════════════════════════════════════════════════════════════════════════

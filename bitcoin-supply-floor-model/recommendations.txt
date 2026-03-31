@@ -1,0 +1,55 @@
+════════════════════════════════════════════════════════════════════════════════
+  BITCOIN SUPPLY FLOOR MODEL — RECOMMENDATIONS
+  Generated: 2026-03-31 15:48:08
+════════════════════════════════════════════════════════════════════════════════
+
+  ─── IS THE MODEL ROBUST ENOUGH TO DEPLOY? ───
+
+  ✗ Walk-forward consistency: 3/7 test windows beat buy-and-hold (43%)
+  ✓ Signal IC stability: Average rolling IC = -0.512 (negative = predictive)
+  ✗ Worst-case entry: Strategy does NOT beat buy-and-hold from all entry dates — timing-dependent
+  ✓ Monte Carlo robustness: 70.9% of 1,000 bootstrap simulations beat buy-and-hold
+
+  VERDICT: Model shows MIXED robustness — consider further testing.
+
+  ─── PARAMETER RECOMMENDATIONS ───
+
+  Position config:      Best OOS Sharpe → E_larger
+  Rebalancing freq:     Best OOS Sharpe → quarterly
+  Signal weights:       Best OOS Sharpe → 30/70 PC dominant
+
+  ─── ENHANCEMENT RECOMMENDATIONS ───
+
+  Drawdown protection: OOS alpha = +0.0% vs original.
+    Skip — marginal benefit.
+  Confidence threshold: filters 6 → 2 signals, OOS alpha = -7.0%.
+    Skip — too many signals filtered out.
+
+  ─── KNOWN RISKS ───
+
+  • Structural regime change:
+    Model trained on 2016–2026. Bitcoin may mature and future cycles may differ.
+
+  • Mining cost model sensitivity:
+    Price/cost anchor depends on start date. Hashrate efficiency factor (0.7) is assumed.
+
+  • PU ratio normalization look-ahead:
+    compute_pu_ratio() uses full-period mean for normalisation.
+     Practical impact appears small (freeze tests pass) but fix with expanding().mean().
+
+  • Single-asset concentration:
+    Strategy is always ≥100% in BTC. Drawdowns of -83% still occur.
+
+  • Short OOS period:
+    OOS period is ~4 years (2022–2026). Limited number of signal triggers (≤3).
+
+  • Transaction cost assumptions:
+    0.1% per position unit assumes liquid spot market. Slippage not modeled.
+
+  • Data quality dependency:
+    Model relies on on-chain data from a single provider (bitcoinisdata.com). API errors or data revisions would require re-calibration.
+
+
+════════════════════════════════════════════════════════════════════════════════
+  END OF RECOMMENDATIONS
+════════════════════════════════════════════════════════════════════════════════

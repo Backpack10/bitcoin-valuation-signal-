@@ -1,0 +1,24 @@
+Metric,A,B
+In-sample period,2016-02-25 → 2021-12-31,
+OOS period,2022-01-01 → 2026-03-31,
+,Buy & Hold,Strategy v3
+IS Total Return (%),11052.8,11958.0
+IS Ann. Return (%),123.8,126.8
+IS Sharpe Ratio,1.44,1.45
+IS Max Drawdown (%),-83.6,-83.6
+IS Calmar Ratio,132.14,142.96
+OOS Total Return (%),43.4,43.4
+OOS Ann. Return (%),8.9,8.9
+OOS Sharpe Ratio,0.42,0.42
+OOS Max Drawdown (%),-67.1,-67.1
+OOS Calmar Ratio,0.65,0.65
+Full Total Return (%),15895.0,17193.2
+Full Ann. Return (%),65.3,66.5
+Full Sharpe Ratio,1.09,1.10
+Full Max Drawdown (%),-83.6,-83.6
+Full Calmar Ratio,190.03,205.55
+Total Rebalances,—,41
+Days at 140%,—,0
+Days at 120%,—,0
+Days at 110%,—,272
+Days at 100%,—,3416
