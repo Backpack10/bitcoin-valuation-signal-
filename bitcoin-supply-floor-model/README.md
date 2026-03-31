@@ -1,4 +1,4 @@
-# Bitcoin Supply Floor Model
+# Bitcoin Supply Floor Model - Michael Terrazas
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 <!-- Note: data_fetcher.py uses X | None union syntax requiring Python 3.10+.
